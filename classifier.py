@@ -4,6 +4,8 @@ The grouped protocol partitions the corpus into ten geometry-configuration
 groups and holds out two of the ten groups (20%); no configuration appears on
 both sides.  The single threshold is selected on the training rows only and
 then evaluated on the held-out rows, so it is not oracle-tuned on the test set.
+Missing aspect/mass values are read as 0 (the corpus leaves them empty for two
+of the five generator families).
 """
 import numpy as np, csv
 from sklearn.ensemble import HistGradientBoostingClassifier
