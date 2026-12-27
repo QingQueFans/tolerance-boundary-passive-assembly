@@ -23,7 +23,7 @@ python pose2d_2stage.py     # two-stage same-spec test
 | Boundary / invariance to yaw | `boundary.py` | run-on-the-fly |
 | Shrinking cascade | `cascade_sweep.py` | run-on-the-fly |
 | Learning vs threshold | `classifier.py` | `data/corpus_unified.csv` |
-| Planning decomposition | `rrt_dir_sample.py`, `plan6d.py`, `rrt6d_dir.py` | `data/strictness_big.csv` |
+| Planning decomposition | `rrt_dir_sample.py`, `plan6d.py` | `data/strictness_big.csv` |
 
 `pose2d.py` — 2D block + funnel/channel MuJoCo model. `cascade.py` — shrinking-aperture cascade. `ur10e_scene.py` / `plan6d.py` — UR10e 6D planning (requires the UR10e MuJoCo model, not included).
 

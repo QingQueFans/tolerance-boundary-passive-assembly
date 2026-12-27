@@ -21,3 +21,6 @@ if __name__ == "__main__":
     es = np.arange(1.4, 2.6, 0.02)
     print("yaw 0/1/2:", [boundary(es, yaw=y, win=11) for y in (0, 1, 2)])
     print("w/h 2.5..3.5:", [boundary(np.arange(0.5, 2.9, 0.1), w_h=w) for w in (2.5, 3.0, 3.5)])
+    es2 = np.arange(1.0, 2.8, 0.05)
+    print("c/h 1.05..1.30:", {c: boundary(es2, c_h=c) for c in (1.05, 1.10, 1.15, 1.20, 1.25, 1.30)})
+    print("angle 30/45/60:", {a: boundary(es2, ang=a) for a in (30, 45, 60)})
