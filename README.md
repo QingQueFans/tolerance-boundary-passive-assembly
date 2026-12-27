@@ -2,11 +2,33 @@
 
 Simulation study of passive assembly tolerance: geometry insensitivity, cascade composition, learning vs threshold, and use in direction-constrained planning.
 
-- `pose2d.py` — 2D block + funnel/channel MuJoCo model
-- `cascade.py` — shrinking-aperture cascade
-- `unify_corpus.py` — corpus cleaning (302,000 clean rows)
-- `data/` — clean corpora (302k unified, 181.5k cascade, 624 planning)
-- `CONCLUSIONS.md` — final claims with evidence and confidence
-- `AUDIT.md` — claim audit and retractions
+## How to run
 
-License: MIT
+```bash
+pip install -r requirements.txt
+export PYTHONPATH=$PWD MUJOCO_GL=egl
+python boundary.py          # Table II controlled sweeps (50% crossing)
+python cascade_sweep.py     # Section V shrinking cascade (2.10 -> 2.25 -> 2.35)
+python classifier.py        # Section VI: random 95.0/81.5, grouped 89.6/82.5
+python pose2d_2stage.py     # two-stage same-spec test
+```
+
+## Scripts and data -> claims
+
+| Claim | Script | Data |
+|---|---|---|
+| 302,000 clean insertions | `unify_corpus.py` | `data/corpus_unified.csv` |
+| 181,500 same-spec cascade runs | `pose2d_2stage.py`, corpus generator | `data/corpus_stages.csv` |
+| 624 planning runs (2D/6D) | `big_sweep.py` | `data/strictness_big.csv` |
+| Boundary / invariance to yaw | `boundary.py` | run-on-the-fly |
+| Shrinking cascade | `cascade_sweep.py` | run-on-the-fly |
+| Learning vs threshold | `classifier.py` | `data/corpus_unified.csv` |
+| Planning decomposition | `rrt_dir_sample.py`, `plan6d.py`, `rrt6d_dir.py` | `data/strictness_big.csv` |
+
+`pose2d.py` — 2D block + funnel/channel MuJoCo model. `cascade.py` — shrinking-aperture cascade. `ur10e_scene.py` / `plan6d.py` — UR10e 6D planning (requires the UR10e MuJoCo model, not included).
+
+## Status
+
+- Code and data: MIT license.
+- Raw family-by-family CSVs and the UR10e MuJoCo model are omitted for size.
+- The classifier script reproduces the grouped-split numbers in the paper (89.6% vs 82.5%).
