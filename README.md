@@ -7,9 +7,9 @@ Simulation study of passive assembly tolerance: geometry insensitivity, cascade 
 ```bash
 pip install -r requirements.txt
 export PYTHONPATH=$PWD MUJOCO_GL=egl
-python boundary.py          # Table II controlled sweeps (50% crossing)
+python boundary.py          # Table II controlled sweeps (persistent 50% crossing)
 python cascade_sweep.py     # Section V shrinking cascade (2.10 -> 2.25 -> 2.35)
-python classifier.py        # Section VI: random 95.0/81.5, grouped 89.6/82.5
+python classifier.py        # Section VI: random 95.0/81.5, grouped 89.6/82.1
 python pose2d_2stage.py     # two-stage same-spec test
 ```
 
@@ -31,4 +31,4 @@ python pose2d_2stage.py     # two-stage same-spec test
 
 - Code and data: MIT license.
 - Raw family-by-family CSVs and the UR10e MuJoCo model are omitted for size.
-- The classifier script reproduces the grouped-split numbers in the paper (89.6% vs 82.5%).
+- The classifier script reproduces the grouped-split numbers in the paper (89.6% vs 82.1%). The grouped split holds out two of the ten configuration groups (20%), and the single threshold is selected on the training rows only.
