@@ -1,16 +1,16 @@
 """SE(2) pose tolerance: including the rotation degree of freedom in the model
 
-物体有三个自由度：x、y 平移 + 绕 z 转动（不允许翻出平面）。
-用各向异性度量把位姿误差合成一个标量：
+The body has three degrees of freedom: translation in x and y plus rotation about z
+(it cannot leave the plane). An anisotropic metric combines the pose error into a scalar:
 
     d = sqrt( dy^2 + (lambda * dtheta)^2 )
 
-lambda 是特征长度，取方块半宽。
+lambda is a characteristic length, taken as the block half-width.
 
-问题：
-  1) 初始偏航角是否吃掉捕获宽度？
-  2) 出口残差里，位置与角度各占多少？
-  3) 仿射模型 d_out = kappa*d_in + sigma 在位姿空间还成立吗？
+Questions:
+  1) Does the initial yaw reduce the capture width?
+  2) In the exit residual, how much is position and how much is orientation?
+  3) Does the affine model d_out = kappa*d_in + sigma still hold in pose space?
 """
 import math
 import numpy as np
@@ -20,7 +20,7 @@ HALF = 0.010
 V_PUSH = 0.01
 H = 0.03
 T = 0.004
-LAM = HALF            # 位置/角度的换算特征长度
+LAM = HALF            # characteristic length converting angle to position
 
 
 def build(w=0.030, c=0.012, Lc=0.018, L=0.06, mu=0.4, h=HALF,
@@ -90,7 +90,7 @@ def run(e=0.0, yaw0=0.0, w=0.030, c=0.012, Lc=0.018, L=0.06, tmax=120.0, v=V_PUS
     bid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "block")
     x_stop = Lc + L + 0.02
     x_max = -9.0
-    y_at_channel = None      # 首次越过倒角段时的横向位置
+    y_at_channel = None      # lateral position at first crossing of the chamfer section
     for i in range(int(tmax / m.opt.timestep)):
         t = i * m.opt.timestep
         if vib_amp > 0:
@@ -123,11 +123,11 @@ def pose_err(dy, dth, lam=LAM):
 
 if __name__ == "__main__":
     print(f"LAM={LAM*1000:.0f}mm  w=30 c=12 Lc=18")
-    print(f"{'e(mm)':>6} {'yaw0':>6} {'y(mm)':>7} {'yaw(deg)':>9} {'d(mm)':>7}  结果")
+    print(f"{'e(mm)':>6} {'yaw0':>6} {'y(mm)':>7} {'yaw(deg)':>9} {'d(mm)':>7}  result")
     for e in [0.0, 0.006, 0.012, 0.018, 0.021]:
         for yaw0 in [0.0, math.radians(10), math.radians(20)]:
             r = run(e=e, yaw0=yaw0)
             d = pose_err(r["y"], r["yaw"])
-            tag = "逃逸" if r["escape"] else ("卡死" if r["jam"] else "通过")
+            tag = "escape" if r["escape"] else ("jam" if r["jam"] else "pass")
             print(f"{e*1000:6.1f} {math.degrees(yaw0):6.0f} {r['y']*1000:7.2f} "
                   f"{math.degrees(r['yaw']):9.1f} {d*1000:7.2f}  {tag}")

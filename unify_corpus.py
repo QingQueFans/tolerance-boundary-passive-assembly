@@ -1,4 +1,4 @@
-"""校验并合并 corpus_*.csv，输出统一 schema"""
+"""Validate and merge corpus_*.csv into a unified schema."""
 import csv, glob, os
 
 FULL14 = ["w_over_h", "c_over_h", "angle_deg", "v_mps", "mu", "h_mm",
@@ -11,7 +11,7 @@ FIELDS = FULL14 + ["src"]
 
 
 def load(path):
-    """返回 (rows, repaired) —— 自动修复 12 列表头 / 14 列数据"""
+    """Return (rows, repaired); auto-repair 12-column headers against 14-column data."""
     with open(path, newline="", encoding="utf-8") as f:
         rd = csv.reader(f)
         header = next(rd)
@@ -30,8 +30,8 @@ def main():
         rows, rep = load(f)
         h = list(rows[0].keys()) if rows else []
         ok = all(k in h for k in REQ)
-        print(f"{os.path.basename(f):22} {len(rows):7d} 行  修复={'是' if rep else '否'}  "
-              f"必需列={'OK' if ok else 'MISSING'}")
+        print(f"{os.path.basename(f):22} {len(rows):7d} rows  repaired={'yes' if rep else 'no'}  "
+              f"required columns={'OK' if ok else 'MISSING'}")
         if ok:
             good.append((f, rows))
     n = 0
@@ -48,7 +48,7 @@ def main():
                 r["src"] = os.path.basename(f)
                 w.writerow(r)
                 n += 1
-    print(f"\n合并 {len(good)} 个文件，写出 {OUT}: {n} 行")
+    print(f"\nmerged {len(good)} files, wrote {OUT}: {n} rows")
 
 
 if __name__ == "__main__":

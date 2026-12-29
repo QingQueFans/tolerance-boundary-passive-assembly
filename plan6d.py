@@ -1,6 +1,6 @@
-"""6 自由度关节空间规划：RRT-Connect / RRT* / PRM，MuJoCo 整臂碰撞检测
+"""6-DoF joint-space planning: RRT-Connect / RRT* / PRM with MuJoCo whole-arm collision checking
 
-（OMPL 的 Python 绑定在本机 py3.13 上段错误，故本地实现同款算法。）
+(OMPL's Python bindings segfault on local Python 3.13, so the same algorithms are implemented locally.)
 """
 import math, time, sys
 import numpy as np
@@ -8,8 +8,8 @@ import mujoco
 from ur10e_scene import load, ik, X0
 
 QB = 3.0
-STEP = 0.15          # 关节空间步长 (rad)
-COLL_STEP = 0.05     # 碰撞检查插值步长
+STEP = 0.15          # joint-space step (rad)
+COLL_STEP = 0.05     # interpolation step for collision checking
 
 
 class Checker:
@@ -141,13 +141,13 @@ def rrt_star(chk, qs, qg, max_iter=3000, seed=0, radius=0.6):
 if __name__ == "__main__":
     for planner in ["RRTConnect", "RRTstar"]:
         m, d, chk, qs, qg, e0, e1 = setup(5.0)
-        print(f"{planner}: IK 误差 start {e0*1000:.2f}mm goal {e1*1000:.2f}mm")
+        print(f"{planner}: IK error start {e0*1000:.2f}mm goal {e1*1000:.2f}mm")
         t0 = time.time()
         path = rrt_connect(chk, qs, qg) if planner == "RRTConnect" else rrt_star(chk, qs, qg)
         dt = time.time() - t0
         if path is None:
-            print(f"  {planner}: 失败  {dt:.1f}s  检查 {chk.calls} 次")
+            print(f"  {planner}: failed  {dt:.1f}s  checks {chk.calls}")
         else:
             L = sum(np.linalg.norm(path[i + 1] - path[i]) for i in range(len(path) - 1))
-            print(f"  {planner}: 成功  关节路径长 {L:.2f} rad  点 {len(path)}  "
-                  f"{dt:.1f}s  碰撞检查 {chk.calls}")
+            print(f"  {planner}: success  joint path length {L:.2f} rad  points {len(path)}  "
+                  f"{dt:.1f}s  collision checks {chk.calls}")

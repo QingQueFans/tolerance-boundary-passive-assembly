@@ -1,4 +1,4 @@
-"""两级串联：一次仿真里放两个漏斗"""
+"""Two-stage cascade: two funnels in one simulation"""
 import math, numpy as np, mujoco
 HALF=0.010; V=0.01; H=0.03; T=0.004
 
@@ -48,4 +48,4 @@ if __name__=="__main__":
     H=HALF
     for e_h in [0.6,0.8,1.0,1.2,1.4,1.6]:
         r1=run2(e=e_h*H,stages=1); r2=run2(e=e_h*H,stages=2)
-        print(f"e/h={e_h}: 单级 |y|/h={abs(r1['y'])/H:.3f}  两级 |y|/h={abs(r2['y'])/H:.3f}",flush=True)
+        print(f"e/h={e_h}: single |y|/h={abs(r1['y'])/H:.3f}  two-stage |y|/h={abs(r2['y'])/H:.3f}",flush=True)

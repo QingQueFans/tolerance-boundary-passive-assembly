@@ -1,4 +1,4 @@
-"""逐级缩径的串联：c 递减"""
+"""Shrinking cascade: throat width c decreases stage by stage"""
 import math, mujoco
 
 HALF=0.010; V=0.01; H=0.03; T=0.004
@@ -47,10 +47,10 @@ def run(e=0.0, yaw0=0.0, stages=2, c_list=None, w=0.030, Lc=0.018, L=0.06,
 
 if __name__=="__main__":
     H=HALF
-    tests=[("单级 c=1.1h",1,[1.1*H]),
-           ("单级 c=1.4h",1,[1.4*H]),
-           ("两级 1.4→1.1",2,[1.4*H,1.1*H]),
-           ("两级 1.4→1.25",2,[1.4*H,1.25*H])]
+    tests=[("single c=1.1h",1,[1.1*H]),
+           ("single c=1.4h",1,[1.4*H]),
+           ("two-stage 1.4->1.1",2,[1.4*H,1.1*H]),
+           ("two-stage 1.4->1.25",2,[1.4*H,1.25*H])]
     for name,st,cl in tests:
         row=[]
         for e_h in [0.8,1.0,1.2,1.4,1.6]:

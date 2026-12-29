@@ -1,4 +1,4 @@
-"""UR10e + 推杆 + 倒角场景：建模、逆运动学"""
+"""UR10e + pusher + chamfer scene: model and inverse kinematics"""
 import math
 import numpy as np
 import mujoco
@@ -8,7 +8,7 @@ MODEL_DIR = "/mnt/backup/qingque_tbc/models/universal_robots_ur10e"
 TOOL_LEN = 0.118
 NOMINAL = np.array([0.0, -0.6, 1.6, -1.0, -1.57, 0.0])
 W, C, LC, LEN = 0.030, 0.012, 0.018, 0.100
-X0 = 0.52          # 装配区相对机器人底座的 x 偏移
+X0 = 0.52          # x offset of the assembly area relative to the robot base
 
 
 def scene_xml(e_mm=0.0, pillars=()):
@@ -79,7 +79,7 @@ def ik(m, d, target, zdir=(1, 0, 0), q0=None, restarts=1):
         d.qpos[:6] = q
         mujoco.mj_forward(m, d)
         tip, R = tool_state(m, d)
-        # 桌面净空：所有手臂连杆的最低点不能低于 40mm
+        # table clearance: no arm link may go below 40 mm
         zs = []
         for b in range(m.nbody):
             nm = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, b) or ""
@@ -110,7 +110,7 @@ def ik(m, d, target, zdir=(1, 0, 0), q0=None, restarts=1):
 
 if __name__ == "__main__":
     m, d = load(0.0)
-    print("模型：nq", m.nq, "nu", m.nu, "nbody", m.nbody)
+    print("model: nq", m.nq, "nu", m.nu, "nbody", m.nbody)
     for tgt in [(-0.09, 0.0, 0.012), (-0.05, 0.0, 0.012), (-0.02, 0.0, 0.012)]:
         q, err = ik(m, d, tgt)
-        print(f"目标 {tgt} 误差 {err*1000:.2f}mm q={np.round(q,2)}")
+        print(f"target {tgt} error {err*1000:.2f}mm q={np.round(q,2)}")

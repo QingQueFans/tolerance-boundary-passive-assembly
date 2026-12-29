@@ -1,4 +1,4 @@
-"""方向感知采样：沿入射轴后方采样，使树从正确方向接近目标"""
+"""Direction-aware sampling: sample behind the insertion axis so the tree approaches the goal from the right direction"""
 import numpy as np, math, csv
 WALLS=[(0.40,0.00,0.50,0.46),(0.50,0.54,0.60,1.00)]
 S=np.array([0.05,0.5]); G=np.array([0.95,0.5]); ENTRY=np.array([1.0,0.0])
@@ -72,6 +72,6 @@ if __name__=="__main__":
             its.append(it)
             succ+=success(P)
         rows.append(dict(pbias=pb,bridge=br,succ=succ,tot=25,med_it=float(np.median(its))))
-        print(f"pbias={pb} bridge={br}: 成功 {succ}/25 中位 {np.median(its):6.0f}",flush=True)
+        print(f"pbias={pb} bridge={br}: success {succ}/25 median {np.median(its):6.0f}",flush=True)
     with open("experiments/data/dir_sample.csv","w",newline="",encoding="utf-8") as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)

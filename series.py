@@ -1,12 +1,12 @@
 """Two-stage cascade: testing an affine composition law
 
-预测：y2 = kappa2 * (kappa1 * e + sigma1) + sigma2
+Prediction: y2 = kappa2 * (kappa1 * e + sigma1) + sigma2
 
-做法（不依赖线性假设，用查表复合）：
-  1) 单级 1 的传递表  M1: e  -> y1
-  2) 单级 2 的传递表  M2: u  -> y2
-  3) 复合预测  y_hat(e) = M2( M1(e) )   （线性插值）
-  4) 实测两级串联 y_actual(e)，与 y_hat 比较
+Method (table-based composition, without assuming linearity):
+  1) transfer table of stage 1, M1: e -> y1
+  2) transfer table of stage 2, M2: u -> y2
+  3) composed prediction y_hat(e) = M2(M1(e))  (linear interpolation)
+  4) measured two-stage cascade y_actual(e), compared with y_hat
 """
 import math
 import numpy as np
@@ -19,7 +19,7 @@ T = 0.004
 
 
 def _chamfer_geoms(x0, w, c, Lc, tag):
-    """返回 (xml 片段, 通道入口 x)"""
+    """Return (xml fragment, channel entry x)."""
     ang = math.atan2(c - w, Lc)
     Lw = math.hypot(Lc, w - c)
     cy = (w + c) / 2.0
@@ -43,7 +43,7 @@ def _rail_geoms(x0, L, c, tag):
 
 
 def build(stages, gap=0.06, e=0.0, mu=0.4):
-    """stages: [(w, c, Lc, L), ...] 依次排列，级间用 gap 隔开"""
+    """stages: [(w, c, Lc, L), ...] in order, separated by gap."""
     geoms, x = "", 0.0
     for i, (w, c, Lc, L) in enumerate(stages):
         g, x_ch = _chamfer_geoms(x, w, c, Lc, f"s{i}")
@@ -78,7 +78,7 @@ def run(stages, e=0.0, gap=0.06, tmax=120.0, **kw):
     m = mujoco.MjModel.from_xml_string(xml)
     d = mujoco.MjData(m)
     bid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "block")
-    # 终点：最后一级通道末端
+    # end point: end of the last stage's channel
     x_end = 0.0
     x = 0.0
     for (w, c, Lc, L) in stages:
@@ -98,20 +98,20 @@ if __name__ == "__main__":
     S1 = (0.030, 0.012, 0.018, 0.06)
     S2 = (0.026, 0.012, 0.014, 0.06)
 
-    # 1) 单级传递表
+    # 1) single-stage transfer table
     grid = np.arange(0.0, 0.0235, 0.0015)
     m1 = np.array([run([S1], e=e)["y"] for e in grid])
     m2 = np.array([run([S2], e=u)["y"] for u in grid])
 
-    # 2) 复合预测
+    # 2) composed prediction
     pred = np.interp(m1, grid, m2, left=m2[0], right=m2[-1])
 
-    # 3) 两级实测
+    # 3) two-stage measurement
     act = np.array([run([S1, S2], e=e)["y"] for e in grid])
 
-    print(f"{'e(mm)':>7} {'y1(mm)':>8} {'y_hat(mm)':>10} {'y_actual(mm)':>13} {'误差(mm)':>9}")
+    print(f"{'e(mm)':>7} {'y1(mm)':>8} {'y_hat(mm)':>10} {'y_actual(mm)':>13} {'err(mm)':>9}")
     for e, a, p, b in zip(grid, m1, pred, act):
         print(f"{e*1000:7.1f} {a*1000:8.2f} {p*1000:10.2f} {b*1000:13.2f} {(b-p)*1000:9.2f}")
 
     err = np.abs(act - pred)
-    print(f"\n复合预测平均误差 {err.mean()*1000:.2f} mm，最大 {err.max()*1000:.2f} mm")
+    print(f"\ncomposed prediction mean error {err.mean()*1000:.2f} mm, max {err.max()*1000:.2f} mm")

@@ -1,4 +1,4 @@
-"""后台大规模扫描：2D + 6D 的"严格度 → 收益"规律，跨多个场景"""
+"""Large background sweep: strictness -> benefit in 2D and 6D across several scenes"""
 import numpy as np, csv, os, sys, time, json
 import mujoco, plan6d
 from ur10e_scene import ik
@@ -112,7 +112,7 @@ def main():
         w.writeheader()
     t0 = time.time()
 
-    # 2D 扫描
+    # 2D sweep
     for thr in [0.40, 0.20, 0.10, 0.05]:
         for mode in ["rej", "pre"]:
             for s in range(30):
@@ -122,7 +122,7 @@ def main():
             f.flush()
             log(f"[2D] thr={thr} {mode} done  {time.time()-t0:.0f}s")
 
-    # 6D 扫描
+    # 6D sweep
     for scene in range(8):
         try:
             ctx = make6(scene)
