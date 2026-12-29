@@ -1,71 +1,72 @@
-# 最终结论（健全版）
+# Results summary
 
-**所有结论均来自受控仿真（参数固定）或大样本语料 + 分组验证。**
+Every claim below is supported either by controlled sweeps (one factor varied, all others
+fixed) or by group-based validation on the large corpus.
 
-## A. 容差边界（核心）
+## A. Tolerance boundary
 
-| 结论 | 证据 | 置信度 |
+| Claim | Evidence | Confidence |
 |---|---|---|
-| 单级边界 e*/h ≈ 1.9–2.2（c/h=1.25, w/h=3, 45°, 偏航 0°） | 受控扫描，last 50% crossing | 高 |
-| 边界对 w/h（2.5–3.5）近似不敏感（1.88→2.16，弱增） | 受控 | 中 |
-| 边界对 c/h（1.05–1.30）近似不敏感（2.05–2.10） | 受控 | 中高 |
-| 边界对收口角（30–60°）弱增（2.00/2.05/2.15） | 受控 | 中 |
-| 边界对偏航（≤2°）近似不敏感（2.06/2.16/2.24，弱增） | 受控 | 高 |
+| Single-stage boundary e*/h ≈ 1.9–2.2 (baseline w/h = 3.0, c/h = 1.25, 45°, yaw 0°) | Controlled sweeps, last 50% crossing | High |
+| Boundary approximately insensitive to mouth width w/h (2.5–3.5); weak increase 1.88 → 2.16 | Controlled | Medium |
+| Boundary approximately insensitive to throat width c/h (1.05–1.30): 2.05–2.10 | Controlled | Medium |
+| Weak increase with chamfer angle (30–60°): 2.00 / 2.05 / 2.15 | Controlled | Medium |
+| Boundary approximately insensitive to initial yaw (≤2°): 2.06 / 2.16 / 2.24, weak increase | Controlled | High |
 
-**总结：边界 ≈ 2.0h；块宽是主导长度尺度，漏斗几何只有 ≲0.3 的弱影响。**
+Summary: the boundary is about 2.0 h; the block width is the dominant length scale, and the
+funnel geometry has only a weak effect (at most about 0.3).
 
-## B. 串联（组合律）
+## B. Cascade composition
 
-| 结论 | 证据 | 置信度 |
+| Claim | Evidence | Confidence |
 |---|---|---|
-| 同规格串联：边界不变 | 18.15 万语料，n=1/2/3 曲线重合 | 高 |
-| 同规格串联：残差每级改善 10–15%（0.080→0.067→0.061h） | 同上 | 高 |
-| 缩径级联：边界每级 +0.10–0.15（2.10→2.25→2.35） | 受控，收益递减 | 中 |
+| Same-specification cascade: boundary unchanged | 181,500-run corpus; n = 1/2/3 curves coincide | High |
+| Same-specification cascade: residual improves 10–15% per stage (0.080 → 0.067 → 0.061 h) | Same corpus | High |
+| Shrinking cascade: boundary increases 0.10–0.15 per stage (2.10 → 2.25 → 2.35) | Controlled, diminishing returns | Medium |
 
-## C. 三结局与确定性
+## C. Outcomes and determinism
 
-| 结论 | 证据 | 置信度 |
+| Claim | Evidence | Confidence |
 |---|---|---|
-| 通过/卡死/逃逸三结局 | 相图 + 失败模式统计 | 高 |
-| 响应确定性（重复 12 次完全一致） | 受控 | 高 |
-| 孤立失败带（条带） | pose2d 模型可见 | 中 |
-| **条带是 pose2d 模型特有，cascade 模型没有（只有 1 次翻转）** | 受控对比 | 中 |
+| Three outcomes: pass / jam / escape | Phase maps + failure-mode statistics | High |
+| Deterministic response (12 repeated runs identical) | Controlled | High |
+| Isolated failure bands | Visible in the pose2d model | Medium |
+| Bands are specific to the pose2d model; the cascade model shows at most one flip | Controlled comparison | Medium |
 
-## D. 学习 vs 阈值
+## D. Learning versus threshold
 
-| 方法 | 准确率（按配置分组，无泄漏） |
+| Method | Accuracy (grouped by configuration, leakage-free) |
 |---|---|
-| GBM | **89.6%** |
-| 单阈值（训练集选阈值 e/h<1.75） | 82.1% |
-| 差距 | **+7.5 点** |
+| Gradient-boosted trees | 89.6% |
+| Single threshold (selected on training rows, e/h < 1.75) | 82.1% |
+| Difference | +7.5 points |
 
-**随机划分下是 95.0% vs 81.5%，但那是泄漏的；以分组结果为准。**
+The random split gives 95.0% versus 81.5%, but that split leaks; the grouped result is the
+one reported.
 
-## E. 预目标点分解（方向约束）
+## E. Pre-goal decomposition (direction constraint)
 
-| 实验 | 拒绝式 | 分解 |
+| Experiment | Rejection | Decomposition |
 |---|---|---|
-| 2D（20 例） | 16/20 | **20/20** |
-| 6D（10 例） | 2/10 | **10/10** |
-| 严格度扫描（624 次） | 收益随严格度单调增长 | 代价恒定 |
+| 2D (20 runs) | 16/20 | 20/20 |
+| 6D (10 runs) | 2/10 | 10/10 |
+| Strictness sweep (624 runs) | Benefit grows monotonically with strictness | Cost constant |
 
-## F. 已否决（不要写进论文）
+## F. Hypotheses tested and not supported
 
-| 假说 | 结果 |
+| Hypothesis | Result |
 |---|---|
-| 解析闭式 | R²=0.12 |
-| 压缩比恒定 | 压缩比从 0.008 变到 0.21 |
-| 口部擦过 e*=w−h | 只有 w/h=3 附近吻合 |
-| 头部/喉部两分支 | 都不成立 |
-| 偏航加宽过渡带 3 倍 | 语料混杂，受控未复现 |
-| 角度有最优值 | 30/45/60 = 2.00/2.05/2.15，弱增，不足以确立最优角度 |
-| 误差光学线性复合 | 非线性、有分岔 |
+| Closed-form analytic fit | R² = 0.12 |
+| Constant compression ratio | Compression ratio varied from 0.008 to 0.21 |
+| Mouth-grazing rule e* = w − h | Agrees only near w/h = 3 |
+| Mouth/throat two-branch formula | Neither branch supported |
+| Yaw broadens the transition by 3× | Confounded corpus; not reproduced in controlled sweeps |
+| Optimal chamfer angle | 30/45/60 = 2.00/2.05/2.15, weak increase; no optimum established |
+| Linear composition of errors | Nonlinear, with bifurcations |
 
-## G. 统一局限
+## G. Limitations
 
-- 2D 单模型（pose2d / cascade），ideal 接触
-- 无真机
-- 语料设计混杂（只用于训练，不用于单因素因果）
-- 条带只在 pose2d 模型出现
-
-**以上即全部可写结论，每条都有对应的实验或数据。**
+- 2D single model family (pose2d / cascade), idealized contact
+- No hardware validation
+- Corpus design is confounded (used only for training, not for single-factor claims)
+- Isolated failure bands appear only in the pose2d model

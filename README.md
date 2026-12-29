@@ -32,3 +32,8 @@ python pose2d_2stage.py     # two-stage same-spec test
 - Code and data: MIT license.
 - Raw family-by-family CSVs and the UR10e MuJoCo model are omitted for size.
 - The classifier script reproduces the grouped-split numbers in the paper (89.6% vs 82.1%). The grouped split holds out two of the ten configuration groups (20%), and the single threshold is selected on the training rows only.
+
+## Notes
+
+- `CONCLUSIONS.md` — summary of supported claims with evidence and confidence.
+- `AUDIT.md` — claims audit: supported, downgraded or withdrawn, methodological notes.

@@ -1,66 +1,63 @@
-# 审计报告：主张 × 证据 × 状态
+# Claims audit
 
-> 审计原则：**单因素结论只接受"受控扫描"（其他条件固定）；汇总语料只用于训练模型。**
-> 因为语料的生成设计是混杂的（如 c/h 与 w/h 绑定、偏航与 aspect 混在一起）。
+Principle: single-factor claims are based only on controlled sweeps (all other parameters
+fixed). The pooled corpus is used only for descriptive maps and for training the classifier,
+because its generation design is confounded (c/h is tied to w/h; yaw is mixed with aspect).
 
-## 一、仍然成立（受控扫描复现）
+## Claims supported by controlled sweeps
 
-| 主张 | 证据 | 强度 |
+| Claim | Evidence | Strength |
 |---|---|---|
-| 容差边界在 e*/h ≈ 1.9–2.2（last 50% crossing；c/h=1.25, 45°, aspect=1） | 受控扫描 + 8.7 万语料 | 强 |
-| 三种结局：通过 / 卡死 / 逃逸 | 失败模式统计 | 强 |
-| 确定性（重复运行结果完全一致） | 12 次重复 | 强 |
-| 存在**孤立失败点**（确定性条带） | 受控扫描 | 强 |
-| 学习模型优于单阈值（分组 89.6% vs 82.1%） | 30.2 万干净样本，按配置分组 | 中（语料内） |
-| 串联：精度由最后一级定 | 两级仿真 | 中 |
-| 串联：容差由第一级定（2.0 → 2.4 失效点） | 两级仿真 | 中 |
-| 预目标点分解（2D 20/20, 6D 10/10） | 624 次运行 | 强 |
+| Tolerance boundary e*/h ≈ 1.9–2.2 (last 50% crossing; c/h = 1.25, 45°, aspect = 1) | Controlled sweeps + 302,000-run corpus | Strong |
+| Three outcomes: pass / jam / escape | Failure-mode statistics | Strong |
+| Determinism (repeated runs identical) | 12 repeated runs | Strong |
+| Isolated failure points | Controlled sweeps | Strong |
+| Classifier outperforms a single threshold (grouped 89.6% vs 82.1%) | 302,000 clean rows, grouped by configuration | Medium (within corpus) |
+| Cascade: precision set by the last stage | Two-stage simulation | Medium |
+| Cascade: tolerance set by the first stage (2.0 → 2.4 failure point) | Two-stage simulation | Medium |
+| Pre-goal decomposition (2D 20/20, 6D 10/10) | 624 runs | Strong |
 
-## 二、被降级或撤回
+## Claims downgraded or withdrawn
 
-| 主张 | 状态 | 原因 |
+| Claim | Status | Reason |
 |---|---|---|
-| 偏航加宽过渡带 3 倍 | ❌ 未复现 | 语料混杂（aspect、c/h 与 yaw 绑定） |
-| 偏航"吃掉容差" | ❌ 撤回 | 受控扫描 0°→2° 边界 2.06→2.24（弱增） |
-| c/h=1.20 几何共振 | ❌ 伪影 | 与 w/h 混杂 |
-| 角度效应 | ❌ 不可信 | 语料 angle 恒为 45°；v2 中弱且不单调 |
-| 全局闭式拟合 | ❌ 失败 | R²=0.12 |
-| 误差光学"线性复合" | ❌ 不成立 | 响应非线性、有分岔 |
-| 场/捕获集在自由空间有效 | ❌ 被控制器追平 | 多次对照 |
-| 375 倍普适收益 | ❌ 单场景 | 多场景中位 2.6 倍 |
-| 20 倍接触吸收 | ❌ 伪影 | 位置钳制 |
+| Yaw broadens the transition by 3× | Not reproduced | Confounded corpus (aspect and c/h are tied to yaw) |
+| Yaw reduces the tolerance | Withdrawn | Controlled sweep 0° → 2° gives 2.06 → 2.24 (weak increase) |
+| c/h = 1.20 geometric resonance | Artifact | Confounded with w/h |
+| Angle effect | Not credible | Corpus angle is always 45° |
+| Global closed-form fit | Failed | R² = 0.12 |
+| Linear composition of errors | Not supported | Nonlinear response, bifurcations |
+| Field / capture set valid in free space | Matched by the controller | Repeated comparisons |
+| 375× universal speedup | Single scene | Multi-scene median 2.6× |
+| 20× contact absorption | Artifact | Position clamping |
 
-## 三、方法学教训（写进论文）
+## Methodological notes
 
-1. **混杂语料不能做单因素因果分析**——必须做受控扫描
-2. **重复确定性仿真无意义**——"非单调"不是噪声，是分岔
-3. **阈值拟合与"边界倾斜"是两回事**——等值线斜 ≠ 50% 阈值移动
-4. **格子内采样** 才能区分"区域失败"和"孤立失败点"
+1. A confounded corpus cannot support single-factor causal analysis; controlled sweeps are required.
+2. Repeating a deterministic simulation is not a measure of uncertainty; the non-monotonicity
+   is a bifurcation, not noise.
+3. Threshold fitting and boundary tilt are different things; a tilted contour is not a shifted
+   50% threshold.
+4. Sampling inside a field is needed to separate regional failure from isolated failure points.
 
-## 四、可写的论文主张（当前版本）
+## Claims supported by the released evidence
 
-> 在被动装配中，容差边界约在 e*/h≈1.9–2.2；
-> 响应是确定性的、存在孤立失败点；
-> 阈值型设计规则（训练集选阈值）只能达到 82.1%，学习模型（按配置分组）可达 89.6%；
-> 串联机制中精度由末级决定、容差由首级决定。
+In passive assembly, the tolerance boundary is about e*/h ≈ 1.9–2.2; the response is
+deterministic with isolated failure points; a single threshold (selected on the training rows)
+reaches 82.1%, while a classifier reaches 89.6% under a grouped, leakage-free split; in a
+cascade, precision is set by the last stage and tolerance by the first.
 
-**这四条都能被现有证据支撑。**
+## Learning versus threshold: a leakage-free comparison
 
----
+Random split: GBM 95.0% vs threshold 81.5% (+13.5 points). The problem: rows from the same
+geometry configuration appear on both sides, which is leakage.
 
-## 学习 vs 阈值：去掉数据泄漏后的公平对比
+Grouped split (10 configuration groups, 2 of 10 held out):
 
-**原对比（随机划分）**：GBM 95.0% vs 阈值 81.5%（+13.5）
-**问题**：同一几何配置的样本同时出现在训练/测试 → 泄漏。
-
-**按几何配置分组划分**（10 组，留出 2 组 = 20%）：
-
-| 方法 | 准确率 |
+| Method | Accuracy |
 |---|---|
-| **GBM** | **89.6%** |
-| 单阈值（训练集选阈值，e/h<1.75） | 82.1% |
-| 差距 | **+7.5 个百分点** |
+| GBM | 89.6% |
+| Single threshold (selected on training rows, e/h < 1.75) | 82.1% |
+| Difference | +7.5 points |
 
-**所以原先"95% vs 81.5%"要修正为"89.6% vs 82.1%"。**
-
-**学习仍然更好，但优势从 13.5 点缩到 7.5 点。**
+The classifier still wins, but the advantage falls from 13.5 to 7.5 points.
