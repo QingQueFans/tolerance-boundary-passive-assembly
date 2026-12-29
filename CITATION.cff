@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper below."
+title: "Tolerance Boundary of Passive Assembly: Simulation Study of Error Absorption and Its Implications for Constrained Manipulation Planning"
+type: software
+authors:
+  - family-names: Li
+    given-names: Minglang
+    orcid: "https://orcid.org/0009-0005-9648-3434"
+repository-code: "https://github.com/QingQueFans/tolerance-boundary-passive-assembly"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-27"

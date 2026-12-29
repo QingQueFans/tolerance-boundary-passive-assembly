@@ -1,4 +1,4 @@
-"""P0-D：两级串联，验证仿射复合律
+"""Two-stage cascade: testing an affine composition law
 
 预测：y2 = kappa2 * (kappa1 * e + sigma1) + sigma2
 

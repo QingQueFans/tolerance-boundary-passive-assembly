@@ -33,7 +33,19 @@ python pose2d_2stage.py     # two-stage same-spec test
 - Raw family-by-family CSVs and the UR10e MuJoCo model are omitted for size.
 - The classifier script reproduces the grouped-split numbers in the paper (89.6% vs 82.1%). The grouped split holds out two of the ten configuration groups (20%), and the single threshold is selected on the training rows only.
 
-## Notes
+## Results
 
-- `CONCLUSIONS.md` — summary of supported claims with evidence and confidence.
-- `AUDIT.md` — claims audit: supported, downgraded or withdrawn, methodological notes.
+`RESULTS.md` summarizes the numbers reported in the paper and the script that produces each.
+
+## Citation
+
+```bibtex
+@misc{Li2026ToleranceBoundary,
+  author = {Minglang Li},
+  title  = {Tolerance Boundary of Passive Assembly: Simulation Study of Error Absorption and Its Implications for Constrained Manipulation Planning},
+  year   = {2026},
+  note   = {Code and data: https://github.com/QingQueFans/tolerance-boundary-passive-assembly}
+}
+```
+
+If the paper is accepted, please cite the published version.

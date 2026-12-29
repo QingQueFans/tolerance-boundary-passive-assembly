@@ -1,4 +1,4 @@
-"""P0-E：SE(2) 位姿容差——把转动自由度纳入模型
+"""SE(2) pose tolerance: including the rotation degree of freedom in the model
 
 物体有三个自由度：x、y 平移 + 绕 z 转动（不允许翻出平面）。
 用各向异性度量把位姿误差合成一个标量：
